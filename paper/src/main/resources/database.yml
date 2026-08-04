@@ -1,0 +1,8 @@
+# This file is used to configure the database connection for the region system.
+# The region system only supports MongoDB as a database server.
+
+host: localhost
+port: 27017
+database: regions
+username: admin
+password: 'my-password' # you can leave this blank if you don't have a password

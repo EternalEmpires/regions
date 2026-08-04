@@ -1,0 +1,8 @@
+name: regions
+main: net.eternalempires.regions.paper.RegionsPaper
+version: %version%
+api-version: 1.20
+author: Jonas Schnell
+description: Regions plugin for the EternalEmpires Minecraft server
+depend:
+  - multilanguage
