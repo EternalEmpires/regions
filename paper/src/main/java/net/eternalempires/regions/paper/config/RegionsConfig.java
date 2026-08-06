@@ -45,7 +45,7 @@ package net.eternalempires.regions.paper.config;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.Getter;
-import net.eternalempires.boilerplate.config.Config;
+import net.eternalempires.boilerplate.api.config.Config;
 import org.bukkit.plugin.Plugin;
 
 @Getter

@@ -42,6 +42,7 @@
 
 package net.eternalempires.regions.paper.region;
 
+import dev.morphia.Datastore;
 import net.eternalempires.regions.api.chunkid.ChunkId;
 import net.eternalempires.regions.api.region.Region;
 import net.eternalempires.regions.api.regionpart.RegionPart;
@@ -49,7 +50,6 @@ import net.eternalempires.regions.paper.util.ChunkManipulator;
 import net.eternalempires.regions.common.models.RegionModel;
 import net.eternalempires.regions.common.models.RegionPartModel;
 import net.eternalempires.regions.common.regionpart.RegionPartImpl;
-import net.eternalempires.regions.common.repositories.RegionRepository;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -59,9 +59,12 @@ import java.util.List;
 
 public class RegionImpl implements Region {
 
+    private final Datastore datastore;
+
     private final RegionModel model;
 
-    public RegionImpl(RegionModel model) {
+    public RegionImpl(Datastore datastore, RegionModel model) {
+        this.datastore = datastore;
         this.model = model;
 
         if (model.getParts() == null) {
@@ -105,8 +108,6 @@ public class RegionImpl implements Region {
     @Override
     public void setPriority(int priority) {
         model.setPriority(priority);
-
-        RegionRepository.getInstance().save(model);
     }
 
     @Override
@@ -123,7 +124,7 @@ public class RegionImpl implements Region {
 
         listChunksIds().forEach(chunkId -> ChunkManipulator.addRegionId(chunkId.getWorld(), chunkId.getX(), chunkId.getZ(), getId()));
 
-        RegionRepository.getInstance().save(model);
+        datastore.save(model);
     }
 
     @Override
@@ -135,7 +136,7 @@ public class RegionImpl implements Region {
                 regionPartModel.getEndX() == part.getEndX() &&
                 regionPartModel.getEndZ() == part.getEndZ());
 
-        RegionRepository.getInstance().save(model);
+        datastore.save(model);
 
         listChunksIds().forEach(chunkId -> ChunkManipulator.addRegionId(chunkId.getWorld(), chunkId.getX(), chunkId.getZ(), getId()));
     }
@@ -144,14 +145,14 @@ public class RegionImpl implements Region {
     public void setMetadata(@NotNull String key, @NotNull String value) {
         model.getMetadata().put(key, value);
 
-        RegionRepository.getInstance().save(model);
+        datastore.save(model);
     }
 
     @Override
     public void removeMetadata(@NotNull String key) {
         model.getMetadata().remove(key);
 
-        RegionRepository.getInstance().save(model);
+        datastore.save(model);
     }
 
     @Override

@@ -51,6 +51,7 @@ dependencies {
     compileOnly 'dev.morphia.morphia:morphia-core:2.4.14'
     compileOnly 'org.jetbrains:annotations:26.0.2'
     compileOnly 'org.projectlombok:lombok:1.18.36'
+    compileOnly 'net.eternalempires:boilerplate-api:0.1.0'
 
     annotationProcessor 'org.projectlombok:lombok:1.18.36'
 }

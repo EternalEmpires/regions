@@ -103,7 +103,7 @@ public class RegionVisualizationTask implements Runnable {
                     for (int y = player.getLocation().blockY() - 6; y < player.getLocation().blockY() + 6; y++) {
                         location.setY(y);
 
-                        player.spawnParticle(Particle.REDSTONE, location, 1, dust);
+                        player.spawnParticle(Particle.DUST, location, 1, dust);
                     }
                 });
             });

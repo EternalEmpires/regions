@@ -42,7 +42,7 @@
 
 package net.eternalempires.regions.common.models;
 
-import net.eternalempires.morphiautilities.domain.Model;
+import net.eternalempires.boilerplate.api.morphia.domain.Model;
 import dev.morphia.annotations.Entity;
 import lombok.*;
 

@@ -42,13 +42,17 @@
 
 package net.eternalempires.regions.common.models;
 
-import net.eternalempires.morphiautilities.domain.Model;
+import net.eternalempires.boilerplate.api.annotation.MdbAutoSave;
+import net.eternalempires.boilerplate.api.morphia.domain.Model;
 import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import lombok.*;
+import org.bson.types.ObjectId;
 
 import java.util.List;
 import java.util.Map;
 
+@MdbAutoSave
 @EqualsAndHashCode(callSuper = true)
 @Data
 @Builder
@@ -56,6 +60,9 @@ import java.util.Map;
 @NoArgsConstructor(force = true)
 @Entity(value = "regions", useDiscriminator = false)
 public class RegionModel extends Model {
+
+    @Id
+    private ObjectId objectId;
 
     private int priority;
 

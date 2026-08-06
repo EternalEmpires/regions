@@ -40,25 +40,21 @@
  * excluding conflict-of-law rules.
  */
 
-package net.eternalempires.regions.bukkit;
+package net.eternalempires.regions.paper;
 
 import com.google.inject.AbstractModule;
-import com.google.inject.Provides;
-import net.eternalempires.morphiautilities.MorphiaModule;
-import net.eternalempires.boilerplate.exception.ConfigException;
+import net.eternalempires.boilerplate.api.morphia.MorphiaModule;
 import net.eternalempires.regions.api.region.RegionProvider;
 import net.eternalempires.regions.api.regionpart.RegionPartProvider;
-import net.eternalempires.regions.paper.config.DatabaseConfig;
 import net.eternalempires.regions.paper.region.RegionProviderImpl;
 import net.eternalempires.regions.common.regionpart.RegionPartProviderImpl;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
 
-public class BukkitModule extends AbstractModule {
+public class PaperModule extends AbstractModule {
 
     private final Plugin plugin;
 
-    public BukkitModule(Plugin plugin) {
+    public PaperModule(Plugin plugin) {
         this.plugin = plugin;
     }
 
@@ -66,30 +62,10 @@ public class BukkitModule extends AbstractModule {
     public void configure() {
         bind(Plugin.class).toInstance(plugin);
 
-        install(provideMorphiaModule());
+        MorphiaModule.initialize(plugin.getDataFolder());
+        install(MorphiaModule.getInstance());
 
         bind(RegionProvider.class).to(RegionProviderImpl.class);
         bind(RegionPartProvider.class).to(RegionPartProviderImpl.class);
-    }
-
-    @Provides
-    public MorphiaModule provideMorphiaModule() {
-        try {
-            DatabaseConfig databaseConfig = new DatabaseConfig(plugin);
-
-            return new MorphiaModule(
-                    databaseConfig.getHost(),
-                    databaseConfig.getPort(),
-                    databaseConfig.getDatabase(),
-                    databaseConfig.getUsername(),
-                    databaseConfig.getPassword()
-            );
-        } catch (ConfigException exception) {
-            plugin.getLogger().severe("Failed to load database config!");
-
-            Bukkit.getPluginManager().disablePlugin(plugin);
-
-            throw exception;
-        }
     }
 }

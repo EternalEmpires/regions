@@ -44,11 +44,13 @@ package net.eternalempires.regions.paper.region;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
 import net.eternalempires.regions.api.region.Region;
 import net.eternalempires.regions.api.region.RegionProvider;
 import net.eternalempires.regions.paper.util.ChunkManipulator;
 import net.eternalempires.regions.common.models.RegionModel;
-import net.eternalempires.regions.common.repositories.RegionRepository;
+import org.bson.types.ObjectId;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -60,11 +62,17 @@ import java.util.stream.Collectors;
 @Singleton
 public class RegionProviderImpl extends RegionProvider {
 
-    private final RegionRepository regionRepository;
+    private final Datastore datastore;
 
     @Inject
-    public RegionProviderImpl(RegionRepository regionRepository) {
-        this.regionRepository = regionRepository;
+    public RegionProviderImpl(Datastore datastore) {
+        this.datastore = datastore;
+    }
+
+    private @Nullable RegionModel findByRegionById(String id) {
+        return datastore.find(RegionModel.class)
+                .filter(Filters.eq("_id", new ObjectId(id)))
+                .first();
     }
 
     @Override
@@ -74,7 +82,7 @@ public class RegionProviderImpl extends RegionProvider {
 
         return ChunkManipulator.getRegionIds(world, chunkX, chunkZ).stream()
                 .map(id -> {
-                    RegionModel model = regionRepository.findByRegionById(id);
+                    RegionModel model = findByRegionById(id);
 
                     if (model == null) {
                         ChunkManipulator.removeRegionId(world, chunkX, chunkZ, id);
@@ -82,7 +90,7 @@ public class RegionProviderImpl extends RegionProvider {
                         return null;
                     }
 
-                    return new RegionImpl(model);
+                    return new RegionImpl(datastore, model);
                 })
                 .filter(Objects::nonNull)
                 .filter(region -> region.contains(world, x, y, z))
@@ -91,13 +99,13 @@ public class RegionProviderImpl extends RegionProvider {
 
     @Override
     public @Nullable Region getRegionById(@NotNull String id) {
-        RegionModel model = regionRepository.findByRegionById(id);
+        RegionModel model = findByRegionById(id);
 
         if (model == null) {
             return null;
         }
 
-        return new RegionImpl(model);
+        return new RegionImpl(datastore, model);
     }
 
 
@@ -107,8 +115,8 @@ public class RegionProviderImpl extends RegionProvider {
                 .parts(new ArrayList<>())
                 .build();
 
-        regionRepository.save(model);
+        datastore.save(model);
 
-        return new RegionImpl(model);
+        return new RegionImpl(datastore, model);
     }
 }
